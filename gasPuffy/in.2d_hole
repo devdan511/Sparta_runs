@@ -1,0 +1,54 @@
+# SPARTA Script - 2D 1mm Nozzle Flow
+seed                12345
+dimension           2
+
+# ------------------------------------------------------------------------
+# 1. 2D BOX SETUP (5cm x 5cm)
+# ------------------------------------------------------------------------
+boundary            oo oo p
+
+# For 2D, zlo and zhi MUST be identical (set to 0.0)
+# Box spans X(0 to 5cm), Y(-2.5cm to +2.5cm), Z(0)
+create_box          0.0 0.05 -0.025 0.025 -0.5 0.5
+
+# Resolution grid (100 cells along flow, 100 cells across height)
+create_grid         100 100 1
+
+# ------------------------------------------------------------------------
+# 2. GAS SPECIES & VARIABLES
+# ------------------------------------------------------------------------
+species             ar.species Ar
+mixture             air Ar vstream 0.0 0.0 0.0 temp 273.15
+
+# Density scaled for a 2D line simulation
+global              nrho 1.0e20
+global              fnum 1.0e12
+
+# ------------------------------------------------------------------------
+# 3. SURFACE LOADING & INLET
+# ------------------------------------------------------------------------
+# Load the 2D line surface
+read_surf           2d_noz.surf
+
+surf_collide        1 diffuse 300.0 1.0
+surf_modify         all collide 1
+
+# Flood the left-most face (xlo) with gas
+fix                 inlet emit/face air xlo
+
+# ------------------------------------------------------------------------
+# 4. DIAGNOSTICS & 2D IMAGING
+# ------------------------------------------------------------------------
+stats               50
+stats_style         step cpu np nattempt ncoll
+
+# Take a direct 2D top-down bird's-eye snapshot of the X-Y plane
+dump                my_image image all 50 snap.2d.*.ppm type type view 0 0 0
+dump_modify         my_image first yes
+
+# ------------------------------------------------------------------------
+# 5. EXECUTION
+# ------------------------------------------------------------------------
+timestep            5.0e-8
+run                 1500
+

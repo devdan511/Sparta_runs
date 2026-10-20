@@ -1,0 +1,32 @@
+# SPARTA 2D Surface: 1cm thick plate starting at X=2cm with a 1mm center hole
+# All dimensions explicitly in METERS
+
+8 points
+6 lines
+
+Points
+
+# Bottom Block Corners
+1 0.02 -0.0250 0.0
+2 0.03 -0.0250 0.0
+3 0.03 -0.0005 0.0
+4 0.02 -0.0005 0.0
+
+# Top Block Corners
+5 0.02  0.0005 0.0
+6 0.03  0.0005 0.0
+7 0.03  0.0250 0.0
+8 0.02  0.0250 0.0
+
+Lines
+
+# Bottom Block Outline (Left wall, Top lip, Right wall)
+1 1 4
+2 4 3
+3 3 2
+
+# Top Block Outline (Left wall, Bottom lip, Right wall)
+4 8 5
+5 5 6
+6 6 7
+

@@ -1,0 +1,16 @@
+#!/bin/bash
+#PBS -M d.witteman@unsw.edu.au
+#PBS -m abe
+#PBS -l walltime=00:45:00
+#PBS -l select=1:ncpus=16:mem=64GB
+
+cd $PBS_O_WORKDIR
+
+#Clear + load the modules
+module purge
+module load gcc/12.2.0
+module load intel-mpi/2021.7.1
+module load sparta-dsmc/20250120
+
+#run this shit (parallel)
+mpirun -np 16 spa_g++ -in  in.free

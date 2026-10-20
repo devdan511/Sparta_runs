@@ -1,0 +1,4 @@
+dimension   	    2
+
+create_box          -0.025 0.025 0.0 0.025 -0.00005 0.00005
+read_grid           steady_grid.grid

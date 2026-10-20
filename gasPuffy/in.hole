@@ -1,0 +1,58 @@
+# SPARTA Simulation - Gas Puff Through Nozzle Array
+seed                12345
+dimension           3
+global              surfmax 10000
+
+# ------------------------------------------------------------------------
+# 1. DOMAIN BOUNDARIES & GRID SETUP (Adjust these to match your CAD size)
+# ------------------------------------------------------------------------
+# Set boundaries to 'o' (Outflow/Vacuum). Gas escapes freely at the edges.
+boundary            oo oo oo
+
+# IMPORTANT: Adjust these limits (in meters) so your nozzle sits inside.
+# If your nozzle is centered at (0,0,0) and spans -5mm to +5mm:
+create_box          -0.02 0.12 -0.02 0.12 -0.005 0.03
+create_grid         35 35 75
+
+# ------------------------------------------------------------------------
+# 2. GAS SPECIES & GLOBAL VARIABLES
+# ------------------------------------------------------------------------
+species             ar.species Ar
+mixture             air Ar vstream 0.0 0.0 0.0 temp 273.15
+
+# Scaling parameters (Adjust particle counts)
+global              nrho 1.0e20
+global              fnum 1.0e14
+
+# ------------------------------------------------------------------------
+# 3. SURFACE LOADING (Your Converted Nozzle)
+# ------------------------------------------------------------------------
+# Load the converted SPARTA surface file
+read_surf           noz.surf scale 0.001 0.001 0.001
+
+# Define solid wall behavior (Diffuse thermal reflection at room temp 300K)
+surf_collide        1 diffuse 300.0 1.0
+surf_modify         all collide 1
+
+# ------------------------------------------------------------------------
+# 4. INLET EMISSION (The Gas Puff Manifold)
+# ------------------------------------------------------------------------
+# Flood the back face (zlo) with gas to simulate the high-pressure manifold
+fix                 inlet emit/face air zlo
+
+# ------------------------------------------------------------------------
+# 5. DIAGNOSTICS & VISUALIZATION OUTPUT
+# ------------------------------------------------------------------------
+stats               50
+stats_style         step cpu np nattempt ncoll
+
+# Force a visual snapshot to see if particles are choking through the hole
+dump                my_image image all 50 snap.*.ppm type type
+dump_modify         my_image first yes
+
+# ------------------------------------------------------------------------
+# 6. EXECUTION TIMESTEP
+# ------------------------------------------------------------------------
+timestep            5.0e-8
+run                 2000
+

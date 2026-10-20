@@ -1,0 +1,74 @@
+################################################################################
+# thermal gas flowing thorugh a tube into vacuum
+#
+# Note:
+#  - The "comm/sort” option to the “global” command is used to match MPI runs.
+#  - The “twopass” option is used to match Kokkos runs.
+# The "comm/sort" and "twopass" options should not be used for production runs.
+################################################################################
+# particles reflect off global box boundaries
+
+seed	    	    12345
+dimension   	    2
+global              gridcut 1.0e-5 comm/sort yes
+
+boundary	    o ar p
+
+#refine mesh at symmetry axis
+region              axisband block INF INF 0.0 0.005 INF INF #GRID
+
+create_box          -0.025 0.025 0.0 0.025 -0.00005 0.00005 #SAND_BOX
+create_grid 	    20 20 1 levels 2 region 2 axisband 4 4 1
+
+
+balance_grid        rcb part
+
+species		    ar.species Ar
+mixture		    air Ar vstream 0.0 0.0 0.0 temp 300.0
+
+#Surface 
+read_surf           noz.surf
+surf_collide	    1 diffuse 300.0 0.1
+surf_modify         all collide 1
+
+global              nrho 6E21
+global              fnum 6E15
+
+global weight cell radius
+
+collide		    vss air ar.vss
+
+#create_particles    air n 100 twopass
+
+#Inlet Region 
+region              tube block INF INF 0.0 .00050000 INF INF #INLET
+
+fix		    in emit/face air xlo region tube
+
+fix                 bal balance 1000 1.1 rcb part
+
+stats		    1000
+compute             temp temp
+compute             rhov grid all air nrho massrho u v w temp
+fix                 out ave/grid all 10 100 1000 c_rhov[*]
+fix                 1 adapt 500 all refine coarsen particle 10 50 maxlevel 5	#Refine grid
+
+#velocity histograms
+fix                 vdist_x ave/histo 10 100 1000 -2000 2000 100 vx mode vector file veldist_x.histo
+fix                 vdist_y ave/histo 10 100 1000 -500 500 100 vy mode vector file veldist_y.histo
+
+stats_style	    step cpu np nattempt ncoll c_temp
+
+dump                out grid all 1000 flowfield.dat xc yc f_out[*]
+
+dump                2 image all 1000 image.*.ppm type type pdiam 3.0e-6 &
+		    size 512 512 gline no 0.0
+dump_modify	    2 pad 4
+dump                3 image all 10000 gimage.*.ppm type type pdiam 3.0e-6 &
+		    size 512 512 gline yes 0.005
+dump_modify	    2 pad 4
+
+timestep 	    1.00E-8
+run 		    25000
+
+write_grid          steady_grid.grid

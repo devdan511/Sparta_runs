@@ -1,0 +1,49 @@
+SPARTA (20 Jan 2025)
+Running on 16 MPI task(s)
+Created orthogonal box = (-0.025 0 -5e-05) to (0.025 0.025 5e-05)
+Reading grid file ... steady_grid.grid
+  7303 grid cells
+WARNING: Could not acquire nearby ghost cells b/c grid partition is not clumped (/dev/shm/apps/spack-stage/spack-stage-sparta-dsmc-20250120-ausug6jcnyf7eoth62xe3zt5wkt7oc7r/spack-src/src/grid.cpp:471)
+  grid cells = 7303
+  CPU time = 0.00223602 secs
+  read/setup percent = 93.1009 6.89913
+Balance grid migrated 6870 cells
+  CPU time = 0.00949456 secs
+  reassign/sort/migrate/ghost percent = 60.3877 0.0573238 25.4802 14.0747
+Reading surface file ...
+  4 lines
+  -0.025 -0.015 xlo xhi
+  0.0005 0.025 ylo yhi
+  0 0 zlo zhi
+  0.01 min line length
+  197 = cells with surfs
+  201 = total surfs in all grid cells
+  2 = max surfs in one grid cell
+  4 = min surf-size/cell-size ratio
+  197 0 = cells overlapping surfs, overlap cells with unmarked corner pts
+  6832 274 197 = cells outside/inside/overlapping surfs
+  197 = surf cells with 1,2,etc splits
+  7.85476703213789e-05 7.85476703213788e-05 = cell-wise and global flow volume
+  CPU time = 0.00273501 secs
+  read/check/sort/surf2grid/ghost/inout/particle percent = 47.3823 25.738 0.703717 6.05086 20.1251 15.2698 0.0941877
+  surf2grid time = 0.000165491 secs
+  map/comm1/comm2/comm3/comm4/split percent = 20.0681 0 0 0 0 24.7593
+ERROR on proc 0: Species He did not appear in VSS parameter file (/dev/shm/apps/spack-stage/spack-stage-sparta-dsmc-20250120-ausug6jcnyf7eoth62xe3zt5wkt7oc7r/spack-src/src/collide_vss.cpp:912)
+
+================================================================================
+                     Resource Usage on 15/10/2026 17:13:08                      
+
+Job Id: 9523315 
+Queue: ENG
+Walltime: 00:00:01  (requested 00:45:00)
+Job unsuccessful. Exit Status 1 - Exit status refers to the exit value of the
+top process in the job, typically the shell.
+This may be the exit value of the last command executed in the shell.
+See job output error.
+
+--------------------------------------------------------------------------------
+|              |             CPUs              |            Memory             |
+--------------------------------------------------------------------------------
+| Node         | Requested   Used   Efficiency | Requested   Used   Efficiency |
+| k190         |    16        3.0      19.0%   |  64.0gb    0.92gb     1.4%    |
+--------------------------------------------------------------------------------

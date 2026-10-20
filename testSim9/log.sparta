@@ -1,0 +1,260 @@
+SPARTA (24 Sep 2025)
+Running on 4 MPI task(s)
+################################################################################
+# thermal gas flowing thorugh a tube into vacuum
+#
+# Note:
+#  - The "comm/sort” option to the “global” command is used to match MPI runs.
+#  - The “twopass” option is used to match Kokkos runs.
+# The "comm/sort" and "twopass" options should not be used for production runs.
+################################################################################
+# particles emit from tub  collide withe eachother and emit from other boundaries
+
+seed	    	    12345
+dimension   	    2
+global              gridcut 1.0e-5 comm/sort yes
+
+boundary	    o ar p
+
+#refine mesh at symmetry axis
+#region              axisband block INF INF 0.0 0.005 INF INF #GRID
+
+create_box          -0.025 0.025 0.0 0.025 -0.00005 0.00005 #SAND_BOX
+Created orthogonal box = (-0.025 0 -5e-05) to (0.025 0.025 5e-05)
+read_grid           steady_grid.grid
+  400 grid cells
+WARNING: Could not acquire nearby ghost cells b/c grid partition is not clumped (../grid.cpp:473)
+  grid cells = 400
+  CPU time = 0.00809622 secs
+  read/setup percent = 99.4143 0.585705
+#create_grid 	    20 20 1 levels 2 region 2 axisband 4 4 1
+
+
+balance_grid        rcb part
+Balance grid migrated 300 cells
+  CPU time = 0.000452288 secs
+  reassign/sort/migrate/ghost percent = 53.3574 0.311969 23.7515 22.5792
+
+species		    he.species He
+mixture		    air He vstream 0.0 0.0 0.0 temp 300.0
+
+#Surface
+read_surf           noz.surf
+  4 lines
+  -0.025 -0.015 xlo xhi
+  0.0005 0.025 ylo yhi
+  0 0 zlo zhi
+  0.01 min line length
+  46 0 = cells overlapping surfs, overlap cells with unmarked corner pts
+  300 54 46 = cells outside/inside/overlapping surfs
+  46 = surf cells with 1,2,etc splits
+  7.85477e-05 7.85477e-05 = cell-wise and global flow volume
+  CPU time = 0.000856646 secs
+  read/check/sort/surf2grid/ghost/inout/particle percent = 27.6588 17.6234 0.645424 43.1854 10.887 12.0899 0.118252
+  surf2grid time = 0.000369946 secs
+  map/comm1/comm2/comm3/comm4/split percent = 42.6662 7.00237 12.1218 6.28659 18.0264 9.56842
+surf_collide	    1 diffuse 300.0 0.1
+surf_modify         all collide 1
+
+global              nrho 6E23
+global              fnum 1E10
+
+global weight cell radius
+
+collide		    vss air he.vss
+
+#create_particles    air n 100 twopass
+
+#Inlet Region
+region              tube block INF INF 0.0 .00050000 INF INF #INLET
+
+fix		    in emit/face air xlo region tube
+
+fix                 bal balance 1000 1.1 rcb part
+
+stats		    1000
+compute             temp temp
+compute             rhov grid all air nrho massrho u v w temp
+fix                 out ave/grid all 10 100 1000 c_rhov[*]
+fix                 1 adapt 500 all refine coarsen particle 10 50 maxlevel 5	#Refine grid
+
+#velocity histograms
+fix                 vdist_x ave/histo 10 100 1000 -2000 2000 100 vx mode vector file veldist_x.histo
+fix                 vdist_y ave/histo 10 100 1000 -500 500 100 vy mode vector file veldist_y.histo
+
+stats_style	    step cpu np nattempt ncoll c_temp f_in[2]
+
+dump                out grid all 1000 flowfield.dat xc yc f_out[*]
+
+dump                2 image all 1000 image.*.ppm type type pdiam 3.0e-6 		    size 512 512 gline no 0.0
+dump_modify	    2 pad 4
+dump                3 image all 10000 gimage.*.ppm type type pdiam 3.0e-6 		    size 512 512 gline yes 0.005
+dump_modify	    2 pad 4
+
+timestep 	    2.00E-9
+run 		    100000
+Memory usage per proc in Mbytes:
+  particles (ave,min,max) = 0 0 0
+  grid      (ave,min,max) = 1.51379 1.51379 1.51379
+  surf      (ave,min,max) = 0.000411987 0.000411987 0.000411987
+  total     (ave,min,max) = 1.52794 1.52794 1.52794
+Step CPU Np Natt Ncoll c_temp f_in[2] 
+       0            0        0        0        0            0            0 
+    1000  0.012099103        0        0        0            0            0 
+    2000  0.024203676        0        0        0            0            0 
+    3000  0.036832512        0        0        0            0            0 
+    4000  0.046254865        0        0        0            0            0 
+    5000  0.055141028        0        0        0            0            0 
+    6000   0.06538771        0        0        0            0            0 
+    7000  0.073801803        0        0        0            0            0 
+    8000  0.084069841        0        0        0            0            0 
+    9000  0.092430133        0        0        0            0            0 
+   10000   0.10848415        0        0        0            0            0 
+   11000   0.11902229        0        0        0            0            0 
+   12000   0.12752791        0        0        0            0            0 
+   13000   0.13730636        0        0        0            0            0 
+   14000   0.14622566        0        0        0            0            0 
+   15000   0.15618754        0        0        0            0            0 
+   16000   0.16634624        0        0        0            0            0 
+   17000   0.17472852        0        0        0            0            0 
+   18000   0.18525377        0        0        0            0            0 
+   19000   0.19352546        0        0        0            0            0 
+   20000   0.20923484        0        0        0            0            0 
+   21000   0.21959423        0        0        0            0            0 
+   22000   0.22878469        0        0        0            0            0 
+   23000   0.23803278        0        0        0            0            0 
+   24000     0.251508        0        0        0            0            0 
+   25000   0.26566246        0        0        0            0            0 
+   26000   0.27431144        0        0        0            0            0 
+   27000   0.28261422        0        0        0            0            0 
+   28000   0.29089072        0        0        0            0            0 
+   29000   0.30113848        0        0        0            0            0 
+   30000   0.31596701        0        0        0            0            0 
+   31000   0.32445471        0        0        0            0            0 
+   32000   0.33465972        0        0        0            0            0 
+   33000   0.34364176        0        0        0            0            0 
+   34000   0.35298892        0        0        0            0            0 
+   35000   0.36213673        0        0        0            0            0 
+   36000   0.37135509        0        0        0            0            0 
+   37000    0.3814679        0        0        0            0            0 
+   38000   0.38994784        0        0        0            0            0 
+   39000   0.40035333        0        0        0            0            0 
+   40000   0.41511396        0        0        0            0            0 
+   41000   0.42353162        0        0        0            0            0 
+   42000    0.4336806        0        0        0            0            0 
+   43000   0.44213675        0        0        0            0            0 
+   44000   0.45173904        0        0        0            0            0 
+   45000   0.46041237        0        0        0            0            0 
+   46000   0.46950684        0        0        0            0            0 
+   47000   0.47850216        0        0        0            0            0 
+   48000   0.48754024        0        0        0            0            0 
+   49000   0.49804785        0        0        0            0            0 
+   50000   0.51317314        0        0        0            0            0 
+   51000   0.52171665        0        0        0            0            0 
+   52000    0.5319406        0        0        0            0            0 
+   53000   0.54033007        0        0        0            0            0 
+   54000   0.55051633        0        0        0            0            0 
+   55000   0.55890736        0        0        0            0            0 
+   56000   0.56881307        0        0        0            0            0 
+   57000   0.57800793        0        0        0            0            0 
+   58000   0.58692241        0        0        0            0            0 
+   59000   0.59751354        0        0        0            0            0 
+   60000   0.61298691        0        0        0            0            0 
+   61000   0.62166321        0        0        0            0            0 
+   62000   0.63197533        0        0        0            0            0 
+   63000   0.64036082        0        0        0            0            0 
+   64000   0.65069223        0        0        0            0            0 
+   65000    0.6592098        0        0        0            0            0 
+   66000   0.66889583        0        0        0            0            0 
+   67000   0.67910053        0        0        0            0            0 
+   68000   0.68781774        0        0        0            0            0 
+   69000   0.69806694        0        0        0            0            0 
+   70000    0.7192553        0        0        0            0            0 
+   71000   0.73075104        0        0        0            0            0 
+   72000   0.73935536        0        0        0            0            0 
+   73000   0.74991538        0        0        0            0            0 
+   74000   0.75847472        0        0        0            0            0 
+   75000   0.76832395        0        0        0            0            0 
+   76000   0.77825307        0        0        0            0            0 
+   77000   0.78722529        0        0        0            0            0 
+   78000   0.79716905        0        0        0            0            0 
+   79000   0.80558459        0        0        0            0            0 
+   80000   0.82153133        0        0        0            0            0 
+   81000   0.83208033        0        0        0            0            0 
+   82000    0.8404514        0        0        0            0            0 
+   83000   0.85096984        0        0        0            0            0 
+   84000   0.85970268        0        0        0            0            0 
+   85000   0.86915252        0        0        0            0            0 
+   86000   0.87938353        0        0        0            0            0 
+   87000   0.88846084        0        0        0            0            0 
+   88000    0.8991443        0        0        0            0            0 
+   89000   0.90752344        0        0        0            0            0 
+   90000   0.92336416        0        0        0            0            0 
+   91000   0.93353136        0        0        0            0            0 
+   92000   0.94188398        0        0        0            0            0 
+   93000   0.95160757        0        0        0            0            0 
+   94000   0.96077664        0        0        0            0            0 
+   95000   0.96999584        0        0        0            0            0 
+   96000   0.97980445        0        0        0            0            0 
+   97000    0.9885434        0        0        0            0            0 
+   98000   0.99935024        0        0        0            0            0 
+   99000     1.007649        0        0        0            0            0 
+  100000    1.0236112        0        0        0            0            0 
+Loop time of 1.02363 on 4 procs for 100000 steps with 0 particles
+Performance: 97691.085 timesteps/s, 0.000 particle-step/s
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Move    | 0.0080659  | 0.0085376  | 0.009813   |   0.8 |  0.83
+Coll    | 0.02524    | 0.02631    | 0.027282   |   0.5 |  2.57
+Sort    | 0.010204   | 0.010411   | 0.010748   |   0.2 |  1.02
+Comm    | 0.16355    | 0.16943    | 0.17774    |   1.5 | 16.55
+Modify  | 0.065478   | 0.067561   | 0.073402   |   1.3 |  6.60
+Output  | 0.62916    | 0.63385    | 0.63541    |   0.3 | 61.92
+Other   |            | 0.1075     |            |       | 10.51
+
+Particle moves    = 0 (0K)
+Cells touched     = 0 (0K)
+Particle comms    = 0 (0K)
+Boundary collides = 0 (0K)
+Boundary exits    = 0 (0K)
+SurfColl checks   = 0 (0K)
+SurfColl occurs   = 0 (0K)
+Surf reactions    = 0 (0K)
+Collide attempts  = 0 (0K)
+Collide occurs    = 0 (0K)
+Reactions         = 0 (0K)
+Particles stuck   = 0
+Axisymm bad moves = 0
+
+Particle-moves/CPUsec/proc: 0
+Particle-moves/step: 0
+Cell-touches/particle/step: 0
+Particle comm iterations/step: 0
+Particle fraction communicated: 0
+Particle fraction colliding with boundary: 0
+Particle fraction exiting boundary: 0
+Surface-checks/particle/step: 0
+Surface-collisions/particle/step: 0
+Surf-reactions/particle/step: 0
+Collision-attempts/particle/step: 0
+Collisions/particle/step: 0
+Reactions/particle/step: 0
+
+Particles: 0 ave 0 max 0 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+Cells:      100 ave 100 max 100 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+GhostCell: 30 ave 40 max 20 min
+Histogram: 2 0 0 0 0 0 0 0 0 2
+EmptyCell: 0 ave 0 max 0 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+Surfs:    4 ave 4 max 4 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+GhostSurf: 0 ave 0 max 0 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+
+write_grid          steady_grid.grid
+  grid cells = 400
+  CPU time = 0.000194631 secs

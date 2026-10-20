@@ -1,0 +1,175 @@
+SPARTA (24 Sep 2025)
+Running on 4 MPI task(s)
+################################################################################
+# 2d flow around a circle
+#
+# Note:
+#  - The "comm/sort” option to the “global” command is used to match MPI runs.
+#  - The “twopass” option is used to match Kokkos runs.
+# The "comm/sort" and "twopass" options should not be used for production runs.
+################################################################################
+
+seed	    	    12345
+dimension   	    2
+global              gridcut 0.0 comm/sort yes
+
+boundary	    o r p
+
+create_box  	    -5.0 10.00 -5.0 5.0 -0.1 0.1
+Created orthogonal box = (-5 -5 -0.1) to (10 5 0.1)
+create_grid 	    20 20 1
+WARNING: Could not acquire nearby ghost cells b/c grid partition is not clumped (../grid.cpp:473)
+Created 400 child grid cells
+  CPU time = 0.00135994 secs
+  create/ghost percent = 95.2183 4.78169
+balance_grid        rcb cell
+Balance grid migrated 280 cells
+  CPU time = 0.000514682 secs
+  reassign/sort/migrate/ghost percent = 56.4362 0.42298 22.6239 20.5169
+
+global		    nrho 1.0 fnum 0.001
+
+species		    air.species N O
+mixture		    air N O vstream 100.0 0 0
+
+read_surf           noz2.surf
+  8 lines
+  -1 0 xlo xhi
+  -5 5 ylo yhi
+  0 0 zlo zhi
+  1 min line length
+  40 0 = cells overlapping surfs, overlap cells with unmarked corner pts
+  360 0 40 = cells outside/inside/overlapping surfs
+  40 = surf cells with 1,2,etc splits
+  140.4 140.4 = cell-wise and global flow volume
+  CPU time = 0.0006952 secs
+  read/check/sort/surf2grid/ghost/inout/particle percent = 8.55883 21.4041 1.00374 57.5099 11.5234 11.0079 0.14931
+  surf2grid time = 0.000399809 secs
+  map/comm1/comm2/comm3/comm4/split percent = 35.1428 7.37477 11.425 23.3522 10.3634 6.84102
+surf_collide	    1 diffuse 300.0 0.0
+surf_modify         all collide 1
+
+collide             vss air air.vss
+
+fix		    in emit/face air xlo twopass # subsonic 0.1 NULL
+
+timestep 	    0.000005
+
+dump                2 image all 50 image.*.ppm type type pdiam 0.1                     surf proc 0.01 size 512 512 zoom 1.75                     gline yes 0.005
+dump_modify	    2 pad 4
+
+stats		    100
+stats_style	    step cpu np nattempt ncoll nscoll nscheck
+run 		    5000
+Memory usage per proc in Mbytes:
+  particles (ave,min,max) = 0 0 0
+  grid      (ave,min,max) = 1.51379 1.51379 1.51379
+  surf      (ave,min,max) = 0.000823975 0.000823975 0.000823975
+  total     (ave,min,max) = 1.51462 1.51462 1.51462
+Step CPU Np Natt Ncoll Nscoll Nscheck 
+       0            0        0        0        0        0        0 
+     100  0.030326781     1021        0        0        0        0 
+     200  0.061182481     2074        0        0        0        0 
+     300  0.093849372     3128        0        0        0        0 
+     400   0.13018915     4218        0        0        0        0 
+     500   0.16937404     5299        0        0        0        0 
+     600   0.21065889     6329        0        0        0        4 
+     700   0.25575737     7441        0        0        0       22 
+     800   0.30319548     8488        0        0        1       67 
+     900   0.35420224     9521        0        0        2      165 
+    1000    0.4077999    10622        0        0        0      255 
+    1100   0.46212545    11651        0        0        4      403 
+    1200   0.52012278    12689        0        0        2      485 
+    1300   0.58270752    13750        0        0        2      574 
+    1400   0.64587197    14759        0        0        7      743 
+    1500   0.70660059    15813        0        0        4      895 
+    1600   0.77521069    16814        0        0        5     1071 
+    1700   0.83540417    17785        0        0        5     1229 
+    1800   0.89374988    18724        0        0        4     1337 
+    1900   0.95967269    19713        0        0        5     1390 
+    2000    1.0231363    20593        0        0        9     1471 
+    2100    1.0935326    21439        0        0        7     1567 
+    2200    1.1624552    22296        0        0       16     1669 
+    2300    1.2376099    23131        0        0        8     1780 
+    2400    1.3104045    23893        0        0        7     1928 
+    2500      1.37981    24586        0        0        6     1905 
+    2600      1.45512    25344        0        0        5     1984 
+    2700    1.5372462    26053        0        0        8     2201 
+    2800    1.6156593    26719        0        0       12     2202 
+    2900    1.6940112    27384        0        0        5     2163 
+    3000     1.777582    27960        0        0       10     2254 
+    3100    1.8590207    28515        0        0       15     2302 
+    3200    1.9482271    29076        0        0        8     2382 
+    3300    2.0430403    29588        0        0        2     2454 
+    3400    2.1265243    30095        0        0       10     2516 
+    3500     2.214353    30564        0        0        8     2548 
+    3600    2.3027715    31033        0        0        7     2618 
+    3700    2.3932293    31435        0        0       12     2578 
+    3800    2.4790695    31836        0        0       10     2603 
+    3900    2.5697062    32304        0        0        7     2647 
+    4000      2.65647    32780        0        0        5     2673 
+    4100    2.7538959    33182        0        0        8     2786 
+    4200    2.8840173    33563        0        0       16     2812 
+    4300    2.9969562    33869        0        0        6     2751 
+    4400    3.1160558    34204        0        0        9     2793 
+    4500    3.2319674    34510        0        0        9     2857 
+    4600    3.3421656    34779        0        0       11     3029 
+    4700    3.4533875    35047        0        0        6     2990 
+    4800    3.5638889    35290        0        0       15     2975 
+    4900    3.6779905    35648        0        0        9     2961 
+    5000    3.8290845    35823        0        0       13     3039 
+Loop time of 3.82914 on 4 procs for 5000 steps with 35823 particles
+Performance: 1305.775 timesteps/s, 46.777 Mparticle-step/s
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Move    | 0.015024   | 0.55301    | 1.1177     |  72.3 | 14.44
+Coll    | 0.0060658  | 0.10396    | 0.20542    |  30.3 |  2.72
+Sort    | 0.0055239  | 0.11859    | 0.23984    |  32.8 |  3.10
+Comm    | 0.070754   | 0.083768   | 0.093342   |   3.3 |  2.19
+Modify  | 0.0017588  | 0.012644   | 0.02495    |   9.7 |  0.33
+Output  | 1.6382     | 1.7818     | 1.9737     |   9.7 | 46.53
+Other   |            | 1.175      |            |       | 30.70
+
+Particle moves    = 110471025 (110M)
+Cells touched     = 111145057 (111M)
+Particle comms    = 19558 (19.6K)
+Boundary collides = 17078 (17.1K)
+Boundary exits    = 16913 (16.9K)
+SurfColl checks   = 8258251 (8.26M)
+SurfColl occurs   = 32443 (32.4K)
+Surf reactions    = 0 (0K)
+Collide attempts  = 0 (0K)
+Collide occurs    = 0 (0K)
+Reactions         = 0 (0K)
+Particles stuck   = 0
+Axisymm bad moves = 0
+
+Particle-moves/CPUsec/proc: 7.21252e+06
+Particle-moves/step: 22094.2
+Cell-touches/particle/step: 1.0061
+Particle comm iterations/step: 1.8802
+Particle fraction communicated: 0.000177042
+Particle fraction colliding with boundary: 0.000154593
+Particle fraction exiting boundary: 0.000153099
+Surface-checks/particle/step: 0.0747549
+Surface-collisions/particle/step: 0.000293679
+Surf-reactions/particle/step: 0
+Collision-attempts/particle/step: 0
+Collisions/particle/step: 0
+Reactions/particle/step: 0
+
+Particles: 8955.75 ave 17616 max 300 min
+Histogram: 2 0 0 0 0 0 0 0 0 2
+Cells:      100 ave 100 max 100 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+GhostCell: 21 ave 21 max 21 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+EmptyCell: 21 ave 21 max 21 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+Surfs:    8 ave 8 max 8 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+GhostSurf: 0 ave 0 max 0 min
+Histogram: 4 0 0 0 0 0 0 0 0 0
+
